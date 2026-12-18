@@ -54,11 +54,17 @@ async function prepareLlama(platform, arch) {
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
   const cachedManifest = path.join(out, 'bundled.json');
   const cached = fs.existsSync(cachedManifest) ? JSON.parse(fs.readFileSync(cachedManifest, 'utf8'))[0] : null;
-  let releases;
+  let releases = [];
   try {
-    const res = await fetch('https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=20', { headers: { 'User-Agent': 'PanUrgosStudio-build', ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
-    if (!res.ok) throw new Error(`GitHub API returned ${res.status}${res.status === 403 ? ' (rate limit — set GH_TOKEN, or wait an hour)' : ''}`);
-    releases = await res.json();
+    // Look further back when the newest releases lack this platform: llama.cpp stopped publishing
+    // Intel Mac (macos-x64) builds after b13171, so those installers bundle the newest one that exists.
+    for (let page = 1; page <= 5; page++) {
+      const res = await fetch(`https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=100&page=${page}`, { headers: { 'User-Agent': 'UrgosStudio-build', ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+      if (!res.ok) throw new Error(`GitHub API returned ${res.status}${res.status === 403 ? ' (rate limit — set GH_TOKEN, or wait an hour)' : ''}`);
+      const batch = await res.json();
+      releases.push(...batch);
+      if (!batch.length || batch.some((r) => (!LLAMA_TAG || r.tag_name === LLAMA_TAG) && r.assets.some((a) => t.re.test(a.name)))) break;
+    }
   } catch (e) {
     // Offline or rate-limited: an already prepared build for this platform is good enough.
     if (cached?.backend === t.backend && fs.existsSync(path.join(out, cached.folder, t.exe))) { log(`llama.cpp: ${e.message}; using prepared ${cached.tag}`); return cached.tag; }
