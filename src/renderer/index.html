@@ -45,6 +45,7 @@
       <button class="act active" data-view="explorer" title="Explorer (Ctrl+Shift+E)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg></button>
       <button class="act" data-view="search" title="Search (Ctrl+Shift+F)"><svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg></button>
       <button class="act" data-view="models" title="Models (Ctrl+Shift+M)"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.7 3.7L12 11.7 5.3 8 12 4.3zM5 9.7l6 3.3v6.6l-6-3.3V9.7zm8 9.9V13l6-3.3v6.6l-6 3.3z"/></svg></button>
+      <button class="act" data-view="flows" title="Flows: chain local and cloud models"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4V4zm10 10h6v6h-6v-6zM14 4h6v6h-6V4zM7 10h2v3a2 2 0 0 0 2 2h3v2h-3a4 4 0 0 1-4-4v-3zm10 0h2v4h-2v-4z"/></svg></button>
       <button class="act" data-view="packages" title="Packages &amp; Toolchains"><svg viewBox="0 0 24 24"><path d="M20 7h-3V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM9 5h6v2H9V5zm11 14H4v-6h6v2h4v-2h6v6zm0-8H4V9h16v2z"/></svg></button>
       <button class="act" data-view="agent" title="PanUrgos Agent (Ctrl+L)"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2zm7 13 1.2 2.8L23 19l-2.8 1.2L19 23l-1.2-2.8L15 19l2.8-1.2L19 15z"/></svg></button>
       <button class="act" data-view="shield" title="Privacy Shield"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm0 2.2 6 2.3V11c0 4-2.6 7.7-6 8.9-3.4-1.2-6-4.9-6-8.9V6.5l6-2.3z"/></svg></button>
@@ -114,6 +115,17 @@
           <div class="muted small" style="padding:4px 2px">Installs run in the integrated terminal and contact the package’s official registry. They aren’t routed through PanUrgos’s model gateway.</div>
         </div>
       </div>
+      <div class="sb-view hidden" data-view="flows">
+        <div class="sb-head"><span>FLOWS</span><div class="sb-actions"><button id="fl-new" class="icon-btn" title="New flow"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></button></div></div>
+        <div id="fl-list" class="fl-list"></div>
+        <div class="fl-side-sec">TEMPLATES</div>
+        <button id="fl-tpl-private" class="fl-tpl"><b>Private tool builder</b><span>Local model plans → Claude Code builds generic modules through a private link → local model integrates with your private data.</span></button>
+        <div class="fl-side-sec">ADD A STEP</div>
+        <div id="fl-palette" class="fl-palette"></div>
+        <div class="fl-side-sec">PRIVACY</div>
+        <button id="fl-profiles" class="fl-tpl"><b>Privacy profiles</b><span>Choose which kinds of data private links keep on this machine.</span></button>
+        <div id="fl-claude" class="fl-claude muted small"></div>
+      </div>
       <div class="sb-view hidden" data-view="shield">
         <div class="sb-head"><span>PRIVACY SHIELD</span></div>
         <div id="shield-view" class="pad shield"></div>
@@ -152,6 +164,29 @@
         <div class="panel-body hidden" data-pbody="ledger"><div id="ledger-view" class="ledger"></div></div>
         <div class="panel-body hidden" data-pbody="output"><pre id="output-view" class="output"></pre></div>
       </section>
+      <div id="flows-surface" class="flows-surface hidden">
+        <div id="fl-empty" class="fl-empty">
+          <h2>Flows</h2>
+          <p>Chain models like n8n: plan on your own hardware, send only generic tasks to the cloud through private links, and bring the work back to a local model.</p>
+          <div class="fl-empty-actions"><button id="fl-empty-private" class="btn primary">Start with “Private tool builder”</button><button id="fl-empty-blank" class="btn">Blank flow</button></div>
+        </div>
+        <div id="fl-main" class="fl-main hidden">
+          <div class="fl-toolbar">
+            <input id="fl-name" class="fl-name" spellcheck="false" />
+            <span id="fl-saved" class="muted small"></span>
+            <div class="spacer"></div>
+            <span id="fl-status" class="fl-status"></span>
+            <button id="fl-fit" class="btn" title="Fit to screen"><span id="fl-zoom">100%</span></button>
+            <button id="fl-stop" class="btn danger hidden">Stop</button>
+            <button id="fl-run" class="btn primary">▶ Run</button>
+          </div>
+          <div class="fl-body">
+            <div id="fl-canvas" class="fl-canvas"><div id="fl-world" class="fl-world"><svg id="fl-wires" class="fl-wires"></svg></div></div>
+            <aside id="fl-inspector" class="fl-inspector"></aside>
+          </div>
+        </div>
+        <div id="fl-dialog" class="fl-dialog hidden"></div>
+      </div>
     </main>
 
     <div class="resizer v" data-resize="ai"></div>
@@ -225,6 +260,7 @@
 <script src="js/models.js"></script>
 <script src="js/packages.js"></script>
 <script src="js/palette.js"></script>
+<script src="js/flows.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

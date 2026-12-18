@@ -25,6 +25,12 @@ contextBridge.exposeInMainWorld('panurgos', {
   llm: { models: invoke('llm:models'), test: invoke('llm:test'), chat: invoke('llm:chat'), cancel: invoke('llm:cancel'),
     complete: invoke('llm:complete'), onEvent: on('llm:event') },
   agent: { approve: invoke('agent:approve'), onApproval: on('agent:approval') },
+  flows: {
+    meta: invoke('flows:meta'), list: invoke('flows:list'), load: invoke('flows:load'), save: invoke('flows:save'),
+    delete: invoke('flows:delete'), template: invoke('flows:template'), start: invoke('flows:start'), cancel: invoke('flows:cancel'),
+    answer: invoke('flows:answer'), profiles: invoke('flows:profiles'), saveProfile: invoke('flows:saveProfile'),
+    deleteProfile: invoke('flows:deleteProfile'), claude: invoke('flows:claude'), onEvent: on('flows:event')
+  },
   runtime: {
     status: invoke('runtime:status'), check: invoke('runtime:check'), install: invoke('runtime:install'),
     rollback: invoke('runtime:rollback'), start: invoke('runtime:start'), stop: invoke('runtime:stop'),

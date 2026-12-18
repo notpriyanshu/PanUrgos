@@ -9,6 +9,10 @@ const { createNet } = require('./net');
 const { LlamaRuntime } = require('./runtime');
 const { ModelHub } = require('./hub');
 const { Toolchains, freshEnv, detectProject } = require('./toolchains');
+const { FlowEngine, NODE_TYPES } = require('./flows/engine');
+const { TEMPLATES } = require('./flows/templates');
+const privacyRules = require('./flows/privacy');
+const claudeCode = require('./flows/claudecode');
 
 // ---- hard privacy defaults, applied before anything loads -------------------------------
 app.commandLine.appendSwitch('disable-features', 'SpellcheckService,AutofillServerCommunication,MediaRouter,OptimizationHints,Translate,NetworkTimeServiceQuerying');
@@ -59,6 +63,7 @@ let gateway;
 let runtime;
 let hub;
 let toolchains;
+let flows;
 let setupWin = null;
 let pendingOpen = null; // file or folder passed on the command line / from "Open with PanUrgos Studio"
 let workspace = null;
@@ -317,6 +322,25 @@ function registerIpc() {
   h('llm:complete', (messages, pid) => gateway.complete(messages, pid));
   h('agent:approve', (id, ok) => { pendingApprovals.get(id)?.(ok); pendingApprovals.delete(id); });
 
+  // ---- Flows (n8n-style workflows across local and cloud models, with private links)
+  h('flows:meta', async () => ({
+    types: NODE_TYPES, categories: privacyRules.CATEGORIES, actions: privacyRules.ACTIONS,
+    providers: Object.fromEntries(await Promise.all(Object.entries(PROVIDER_PRESETS).map(async ([id, p]) => [id, { label: p.label, local: await gateway.isLocal(id) }]))),
+    templates: Object.keys(TEMPLATES)
+  }));
+  h('flows:list', () => flows.list());
+  h('flows:load', (id) => flows.load(id));
+  h('flows:save', (flow) => flows.save(flow));
+  h('flows:delete', (id) => flows.remove(id));
+  h('flows:template', (name) => flows.save((TEMPLATES[name] || TEMPLATES.blank)()));
+  h('flows:start', (flow) => flows.start(flow));
+  h('flows:cancel', (runId) => flows.cancel(runId));
+  h('flows:answer', (runId, waitId, response) => flows.answer(runId, waitId, response));
+  h('flows:profiles', () => flows.profiles());
+  h('flows:saveProfile', (p) => flows.saveProfile(p));
+  h('flows:deleteProfile', (id) => flows.deleteProfile(id));
+  h('flows:claude', () => claudeCode.detect());
+
   // ---- built-in llama.cpp runtime
   h('runtime:status', async () => { if (!runtime.hw) await runtime.detectHardware(); return runtime.status(); });
   h('runtime:check', () => runtime.checkForUpdate());
@@ -413,6 +437,11 @@ app.whenReady().then(() => {
       pendingApprovals.set(req.id, resolve);
       win?.webContents.send('agent:approval', req);
     })
+  });
+  flows = new FlowEngine({
+    dir: path.join(dataDir, 'flows'), gateway, ledger, store,
+    getWorkspace: () => workspace,
+    emit: (e) => win?.webContents.send('flows:event', e)
   });
   toolchains = new Toolchains();
   // Stream installer output into PanUrgos's integrated terminal so it reads like a normal shell session.

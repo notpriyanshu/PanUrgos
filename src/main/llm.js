@@ -191,15 +191,18 @@ class Gateway {
    * Run a chat turn (possibly multi-step with tools). Emits events via `emit(type, data)`:
    *  token | thinking | tool_call | tool_result | done | error | info
    */
-  async chat(reqId, { messages, providerId, agent }, emit) {
+  async chat(reqId, { messages, providerId, agent, system, model, purpose, signal }, emit) {
     const ctrl = new AbortController();
     this.controllers.set(reqId, ctrl);
+    if (signal) signal.addEventListener('abort', () => ctrl.abort(), { once: true });
     try {
       const p = await this.resolveProvider(providerId, { start: true, onInfo: (m) => emit('info', m) });
+      if (model) p.model = model;            // Flows: a node may pick its own model on the provider
+      p.purpose = purpose;                   // Flows: ledger label such as "flow · Local plan"
       const s = p.settings;
       const doRedact = s.privacy.redactSecrets && !p.local;
       let redactions = 0;
-      const convo = [{ role: 'system', content: s.systemPrompt }, ...messages].map((m) => {
+      const convo = [{ role: 'system', content: system ?? s.systemPrompt }, ...messages].map((m) => {
         if (!doRedact || typeof m.content !== 'string') return m;
         const r = redact(m.content); redactions += r.count; return { ...m, content: r.text };
       });
@@ -277,7 +280,7 @@ class Gateway {
     if (p.key) headers.Authorization = `Bearer ${p.key}`;
     const res = await this._fetch(`${p.baseUrl}/chat/completions`,
       { method: 'POST', headers, body: JSON.stringify(body), signal: ctrl.signal },
-      { purpose: useTools ? 'agent step' : 'chat', redactions });
+      { purpose: p.purpose || (useTools ? 'agent step' : 'chat'), redactions });
     if (!res.ok) throw new Error(`${p.preset.label} returned HTTP ${res.status}: ${(await res.text()).slice(0, 500)}`);
 
     let content = '';
@@ -324,7 +327,7 @@ class Gateway {
       method: 'POST', signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', 'x-api-key': p.key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: p.model, system, messages, max_tokens: s.sampling.max_tokens, stream: true })
-    }, { purpose: 'chat', redactions });
+    }, { purpose: p.purpose || 'chat', redactions });
     if (!res.ok) throw new Error(`Anthropic returned HTTP ${res.status}: ${(await res.text()).slice(0, 500)}`);
     for await (const evt of sse(res, ctrl.signal)) {
       let j; try { j = JSON.parse(evt); } catch { continue; }
@@ -334,6 +337,30 @@ class Gateway {
       }
       if (j.type === 'error') throw new Error(j.error?.message || 'Anthropic stream error');
     }
+  }
+
+  /** One-shot completion for Flows: returns the full text; `onToken` streams it. Honours Local-only mode and the ledger. */
+  async run({ messages, providerId, model, system, purpose, signal, onToken, onInfo }) {
+    let out = '';
+    await new Promise((resolve, reject) => {
+      this.chat('flow_' + Date.now() + Math.random().toString(36).slice(2, 6), { messages, providerId, model, system, purpose, signal, agent: false }, (type, data) => {
+        if (type === 'token') { out += data; onToken?.(data); }
+        if (type === 'info') onInfo?.(data);
+        if (type === 'done') (data?.cancelled ? reject(Object.assign(new Error('Cancelled'), { name: 'AbortError' })) : resolve());
+        if (type === 'error') reject(new Error(data));
+      });
+    });
+    return out;
+  }
+
+  /** Is this provider a local (loopback) one? Used by Flows to keep private steps on this machine. */
+  async isLocal(providerId) {
+    const pid = providerId || this.store.getSettings().activeProvider;
+    const preset = PROVIDER_PRESETS[pid];
+    if (!preset) return false;
+    if (preset.builtin) return true;
+    const cfg = this.store.getSettings().providers[pid] || {};
+    return isLoopback((cfg.baseUrl || preset.baseUrl || '').replace(/\/+$/, ''));
   }
 
   /** One-shot completion used by inline edit (Ctrl+K). */
