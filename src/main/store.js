@@ -1,4 +1,4 @@
-// PanUrgos Studio — local settings + encrypted secret vault.
+// Urgos Studio — local settings + encrypted secret vault.
 // Settings live in <userData>/settings.json. Secrets (API keys) are encrypted with the
 // OS keychain via Electron safeStorage (DPAPI on Windows, Keychain on macOS, libsecret on Linux)
 // and are NEVER sent to the renderer process — the UI only ever sees a masked hint.

@@ -248,7 +248,7 @@ U.settingsUI = (() => {
         row('Block UI network access', 'Recommended. Disabling allows the renderer to load remote resources.', toggle(pv.blockRendererNetwork, (v) => patch({ privacy: { blockRendererNetwork: v } })))),
       section('Internet access for models <span class="muted small" style="font-weight:400">— off until you allow it; never used for chats</span>',
         row('Hugging Face', 'Lets PanUrgos search huggingface.co and download model files. Sends your search text and chosen model names only.', toggle(pv.allowHub, (v) => patch({ privacy: { allowHub: v } }))),
-        row('llama.cpp updates', 'Lets PanUrgos check github.com for new llama.cpp builds and download them. Sends no information about you or your code.', toggle(pv.allowUpdates, (v) => patch({ privacy: { allowUpdates: v } })))),
+        row('Updates', 'Lets Urgos Studio check panurgos.com for a new version of the app and github.com for new llama.cpp builds. Sends no information about you or your code. Each check is listed in the Network Ledger.', toggle(pv.allowUpdates, (v) => patch({ privacy: { allowUpdates: v } })))),
       el('div', { class: 'set-section danger-zone' }, el('h3', {}, 'Danger zone'),
         row('Panic wipe', 'Destroys all stored API keys, resets every setting and clears the network ledger. Your code files are not touched.',
           el('button', { class: 'btn danger sm', onclick: async () => {
@@ -275,7 +275,7 @@ U.settingsUI = (() => {
 
   function pAbout(m) {
     const i = state.appInfo || {};
-    m.append(el('h2', {}, 'About PanUrgos Studio'), el('p', { class: 'lede' }, 'A private, local-first AI code editor.'),
+    m.append(el('h2', {}, 'About Urgos Studio'), el('p', { class: 'lede' }, 'A private, local-first AI code editor.'),
       section('Build',
         row('Version', '', el('span', {}, i.version || '')),
         row('Runtime', '', el('span', {}, `Electron ${i.electron} · ${i.platform}`)),

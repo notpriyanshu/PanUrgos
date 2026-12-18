@@ -1,4 +1,4 @@
-# Builds PanUrgos Studio installers for every platform when a version tag is pushed (git tag v1.0.0 && git push --tags),
+# Builds Urgos Studio installers for every platform when a version tag is pushed (git tag v1.0.0 && git push --tags),
 # or on demand from the Actions tab. Each job bundles the llama.cpp build that fits its platform.
 #
 # Optional secrets (builds still succeed without them, but unsigned):

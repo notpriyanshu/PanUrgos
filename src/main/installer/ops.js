@@ -7,8 +7,12 @@ const os = require('os');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
 
-const EXE = 'PanUrgos Studio.exe';
-const APP = 'PanUrgos Studio';
+const EXE = 'Urgos Studio.exe';
+const APP = 'Urgos Studio';
+// Before the editor was renamed (still PanUrgos): replaced on upgrade.
+const OLD_EXE = 'PanUrgos Studio.exe';
+const OLD_APP = 'PanUrgos Studio';
+const DATA = 'PanUrgos Studio'; // %APPDATA% folder name, unchanged by the rename
 const PROGID = 'PanUrgosStudio.Code';
 const UNINST = 'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PanUrgosStudio';
 const CAPS = 'Software\\PanUrgos Studio\\Capabilities';
@@ -55,7 +59,7 @@ function listFiles(root, skip) {
 async function copyPayload(src, dest, onProgress) {
   if (path.resolve(src).toLowerCase() === path.resolve(dest).toLowerCase()) throw new Error('Choose a different install folder.');
   // Upgrade: replace program files; user data (%APPDATA%\PanUrgos Studio) is never touched.
-  for (const d of ['resources', 'locales']) fs.rmSync(path.join(dest, d), { recursive: true, force: true });
+  for (const d of ['resources', 'locales', OLD_EXE, `Uninstall ${OLD_APP}.exe`]) fs.rmSync(path.join(dest, d), { recursive: true, force: true });
   const { files, bytes } = listFiles(src, ['redist']);
   fs.mkdirSync(dest, { recursive: true });
   let done = 0; let last = 0;
@@ -95,6 +99,7 @@ async function shortcuts(dest, { startMenu, desktop }) {
   if (!folders.length) return;
   const r = await ps(`$ErrorActionPreference = 'Stop'
 $w = New-Object -ComObject WScript.Shell
+foreach ($o in @('Programs', 'Desktop')) { Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath($o)) ${psq(OLD_APP + '.lnk')}) -Force -ErrorAction SilentlyContinue }
 foreach ($f in @(${folders.join(', ')})) {
   $dir = [Environment]::GetFolderPath($f)
   if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
@@ -112,12 +117,14 @@ function regFile(dest, opts, version, sizeKB) {
   const open = `"${exe}" "%1"`;
   const L = ['Windows Registry Editor Version 5.00', ''];
   const key = (k, vals) => { L.push(`[HKEY_CURRENT_USER\\${k}]`); for (const [n, v] of vals) L.push(`${n === '' ? '@' : `"${esc(n)}"`}=${typeof v === 'number' ? `dword:${v.toString(16).padStart(8, '0')}` : `"${esc(v)}"`}`); L.push(''); };
+  // Drop the pre-rename identity (PanUrgos Studio.exe) so Windows doesn't list the app twice.
+  L.push(`[-HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\${OLD_EXE}]`, '', `[-HKEY_CURRENT_USER\\Software\\Classes\\Applications\\${OLD_EXE}]`, '', '[HKEY_CURRENT_USER\\Software\\RegisteredApplications]', `"${OLD_APP}"=-`, '');
   // Application identity (always): App Paths, Applications, ProgID, Default Apps capabilities.
   key(`Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\${EXE}`, [['', exe], ['Path', dest]]);
   key(`Software\\Classes\\Applications\\${EXE}`, [['FriendlyAppName', APP]]);
   key(`Software\\Classes\\Applications\\${EXE}\\DefaultIcon`, [['', `"${exe}",0`]]);
   key(`Software\\Classes\\Applications\\${EXE}\\shell\\open\\command`, [['', open]]);
-  key(`Software\\Classes\\${PROGID}`, [['', 'Code file'], ['FriendlyTypeName', 'PanUrgos Studio code file']]);
+  key(`Software\\Classes\\${PROGID}`, [['', 'Code file'], ['FriendlyTypeName', 'Urgos Studio code file']]);
   key(`Software\\Classes\\${PROGID}\\DefaultIcon`, [['', `"${exe}",0`]]);
   key(`Software\\Classes\\${PROGID}\\shell\\open\\command`, [['', open]]);
   if (opts.fileTypes) {
@@ -130,11 +137,11 @@ function regFile(dest, opts, version, sizeKB) {
   }
   if (opts.contextMenu) {
     for (const [k, arg] of [['*\\shell\\PanUrgosStudio', '%1'], ['Directory\\shell\\PanUrgosStudio', '%1'], ['Directory\\Background\\shell\\PanUrgosStudio', '%V']]) {
-      key(`Software\\Classes\\${k}`, [['', 'Open with PanUrgos Studio'], ['Icon', `"${exe}",0`]]);
+      key(`Software\\Classes\\${k}`, [['', 'Open with Urgos Studio'], ['Icon', `"${exe}",0`]]);
       key(`Software\\Classes\\${k}\\command`, [['', `"${exe}" "${arg}"`]]);
     }
   }
-  const uninst = path.join(dest, 'Uninstall PanUrgos Studio.exe');
+  const uninst = path.join(dest, 'Uninstall Urgos Studio.exe');
   key(UNINST, [['DisplayName', APP], ['DisplayVersion', version], ['Publisher', 'PanUrgos'], ['DisplayIcon', `"${exe}",0`],
     ['InstallLocation', dest], ['UninstallString', `"${uninst}"`], ['QuietUninstallString', `"${uninst}" /S`],
     ['URLInfoAbout', 'https://github.com/notpriyanshu/PanUrgos'], ['NoModify', 1], ['NoRepair', 1], ['EstimatedSize', Math.round(sizeKB)]]);
@@ -158,7 +165,7 @@ async function installVcRedist(exe) {
 
 /** Ask the app to fetch the CUDA build on first launch (consent given here, in the wizard). */
 function queueCuda() {
-  const dir = path.join(process.env.APPDATA, APP);
+  const dir = path.join(process.env.APPDATA, DATA);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'first-run.json'), JSON.stringify({ installCuda: true, at: Date.now() }));
 }

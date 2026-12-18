@@ -65,7 +65,7 @@ async function existingInstall() {
   if (!out) return null;
   const v = (k) => (new RegExp(`${k}\\s+REG_SZ\\s+(.*)`).exec(out) || [])[1]?.trim();
   const dir = v('InstallLocation');
-  return dir && fs.existsSync(path.join(dir, 'PanUrgos Studio.exe')) ? { dir, version: v('DisplayVersion') } : null;
+  return dir && ['Urgos Studio.exe', 'PanUrgos Studio.exe'].some((e) => fs.existsSync(path.join(dir, e))) ? { dir, version: v('DisplayVersion') } : null;
 }
 
 /** An install from before the product was renamed (Umbra Studio). Setup replaces it. */

@@ -1,4 +1,4 @@
-// PanUrgos Studio — built-in llama.cpp runtime manager.
+// Urgos Studio — built-in llama.cpp runtime manager.
 //
 // Installs official llama.cpp builds from github.com/ggml-org/llama.cpp, keeps the previous build
 // for rollback, and runs `llama-server` as a managed sidecar bound to 127.0.0.1 on a random port.

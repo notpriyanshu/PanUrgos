@@ -62,7 +62,7 @@
       ['Terminal', () => U.showPanel('terminal'), 'Ctrl+`'], ['Network Ledger', () => U.showPanel('ledger')]],
     ai: () => [['Ask Agent', () => bus.emit('ai:focus'), 'Ctrl+L'], ['Edit Selection with AI', () => U.editor.openInlineEdit(), 'Ctrl+K'], ['New Chat Session', () => U.chat.reset()], '-',
       ['Switch Model…', () => U.pickModel()], ['Browse & Download Models…', () => showView('models'), 'Ctrl+Shift+M'], ['Local Runtime (llama.cpp)…', () => U.settingsUI.open('runtime')], '-', ['Models & API Keys…', () => U.settingsUI.open('models')], ['Unsloth Agents…', () => U.settingsUI.open('unsloth')], ['Coding Agent Settings…', () => U.settingsUI.open('agent')]],
-    help: () => [['Setup & Optional Components…', () => panurgos.setup.open()], ['Packages & Toolchains', () => showView('packages', true)], '-', ['Keyboard Shortcuts', () => U.settingsUI.open('about')], ['Privacy Guarantees', () => U.settingsUI.open('privacy')], ['About PanUrgos Studio', () => U.settingsUI.open('about')]]
+    help: () => [['Setup & Optional Components…', () => panurgos.setup.open()], ['Packages & Toolchains', () => showView('packages', true)], '-', ['Keyboard Shortcuts', () => U.settingsUI.open('about')], ['Privacy Guarantees', () => U.settingsUI.open('privacy')], '-', ['Check for Updates…', () => U.updates.check(true)], ['About Urgos Studio', () => U.settingsUI.open('about')]]
   };
   const trig = (what) => U.editor.instance?.trigger('menu', what, null);
   const act = (id) => U.editor.instance?.getAction(id)?.run();
@@ -114,7 +114,7 @@
     $('#welcome').innerHTML = `<div class="welcome-inner">
       <div class="hero">
         <svg class="hero-logo" viewBox="0 0 32 32"><defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M16 2 4 8v8c0 7 5.2 12.4 12 14 6.8-1.6 12-7 12-14V8L16 2z" fill="url(#lg3)"/><path d="M16 9a7 7 0 1 0 0 14 5.2 5.2 0 0 1 0-14z" fill="#08090d"/></svg>
-        <div><h1>PanUrgos Studio</h1><p>The private AI code editor. Your models, your keys, your machine.</p></div>
+        <div><h1>Urgos Studio</h1><p>The private AI code editor. Your models, your keys, your machine.</p></div>
       </div>
       <div class="badges">
         <span class="badge"><i></i>Zero telemetry</span>
@@ -227,7 +227,7 @@
     state.appInfo = await panurgos.app.info();
     document.body.classList.add('platform-' + state.appInfo.platform);
     await U.settingsUI.load();
-    // A path from Explorer's “Open with PanUrgos Studio” or the `panurgos <path>` command wins over the last workspace.
+    // A path from Explorer's “Open with Urgos Studio” or the `panurgos <path>` command wins over the last workspace.
     const opened = await panurgos.app.pendingOpen();
     U.explorer.setWorkspace(opened || await panurgos.fs.restore());
     if (opened?.file) U.editor.ready.then(() => U.editor.open(opened.file));

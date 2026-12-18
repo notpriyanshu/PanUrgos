@@ -141,7 +141,7 @@ U.editor = (() => {
     renderTabs(); renderCrumbs();
     $('#st-lang').textContent = t ? langFor(path) : '';
     $('#st-pos').textContent = t ? 'Ln 1, Col 1' : '';
-    $('#tb-title').textContent = t ? `${basename(path)} — ${state.workspace?.name || 'PanUrgos Studio'}` : (state.workspace?.name || 'PanUrgos Studio');
+    $('#tb-title').textContent = t ? `${basename(path)} — ${state.workspace?.name || 'Urgos Studio'}` : (state.workspace?.name || 'Urgos Studio');
     bus.emit('editor:active', t ? path : null);
   }
 

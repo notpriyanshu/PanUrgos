@@ -1,4 +1,4 @@
-// PanUrgos Studio Setup — wizard controller.
+// Urgos Studio Setup — wizard controller.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -35,7 +35,7 @@
     next.textContent = p === 'ready' ? (S.result && !S.result.ok ? 'Retry install' : 'Install') : p === 'finish' ? (S.result?.ok ? 'Finish' : 'Close') : 'Next';
     if (p === 'finish' && S.result && !S.result.ok) back.textContent = 'Back'; 
     next.disabled = !canNext(p);
-    $('#foot-note').textContent = p === 'finish' ? '' : `PanUrgos Studio ${S.info?.version || ''} · Setup`;
+    $('#foot-note').textContent = p === 'finish' ? '' : `Urgos Studio ${S.info?.version || ''} · Setup`;
   }
   function canNext(p) {
     if (p === 'welcome') return $('#accept').checked;
@@ -50,7 +50,7 @@
     go(S.page + 1);
   };
   $('#back').onclick = () => go(PAGES[S.page] === 'finish' ? PAGES.indexOf('ready') : Math.max(0, S.page - 1));
-  $('#cancel').onclick = () => { if (PAGES[S.page] === 'install' || confirm('Exit PanUrgos Studio Setup? Nothing has been installed yet.')) setup.close(); };
+  $('#cancel').onclick = () => { if (PAGES[S.page] === 'install' || confirm('Exit Urgos Studio Setup? Nothing has been installed yet.')) setup.close(); };
   $('#tb-close').onclick = () => $('#cancel').onclick();
   $('#tb-min').onclick = () => setup.minimize();
   $('#accept').onchange = updateButtons;
@@ -104,7 +104,7 @@
       os: scanItem('os', 'Operating system'), cpu: scanItem('cpu', 'Processor'),
       ram: scanItem('ram', 'Memory'), disk: scanItem('disk', 'Disk space'),
       gpu: scanItem('gpu', 'Graphics', true),
-      vc: scanItem('pkg', 'Visual C++ runtime'), app: scanItem('app', 'PanUrgos Studio')
+      vc: scanItem('pkg', 'Visual C++ runtime'), app: scanItem('app', 'Urgos Studio')
     };
     const t0 = Date.now();
     const r = await setup.scan();
@@ -141,7 +141,7 @@
     S.scan = { ...r, a, issues, blocking: issues.some((i) => i.bad) };
     const v = $('#verdict');
     v.className = `verdict${issues.length ? ' warn' : ''}`;
-    v.innerHTML = `<div class="big">${S.scan.blocking ? '✕' : issues.length ? '⚠' : '✦'}</div><div><b>${S.scan.blocking ? 'This PC can’t run PanUrgos Studio' : issues.length ? 'Ready, with notes' : 'Your PC is ready for local AI'}</b>
+    v.innerHTML = `<div class="big">${S.scan.blocking ? '✕' : issues.length ? '⚠' : '✦'}</div><div><b>${S.scan.blocking ? 'This PC can’t run Urgos Studio' : issues.length ? 'Ready, with notes' : 'Your PC is ready for local AI'}</b>
       <p>${esc(a.accel)} acceleration · comfortable with <b>${a.tier}</b> parameter models (4-bit)${issues.length ? '<br>' + issues.map((i) => esc(i.t)).join('<br>') : ''}</p></div>`;
     initSelection();
     updateButtons();
@@ -159,8 +159,8 @@
     const notes = [];
     if (d.error) notes.push(['bad', d.error]);
     if (d.free != null && d.free < need) notes.push(['bad', `Not enough space: ${fmt(need)} needed, ${fmt(d.free)} available.`]);
-    if (d.running) { notes.push(['bad', 'PanUrgos Studio is running from this folder. Close it to continue — Setup will notice automatically.']); clearTimeout(S.recheck); S.recheck = setTimeout(() => { if (PAGES[S.page] === 'location') checkDir(); }, 2000); }
-    if (d.existingApp && !d.running) notes.push(['info', 'PanUrgos Studio is installed here. Setup will upgrade it in place.']);
+    if (d.running) { notes.push(['bad', 'Urgos Studio is running from this folder. Close it to continue — Setup will notice automatically.']); clearTimeout(S.recheck); S.recheck = setTimeout(() => { if (PAGES[S.page] === 'location') checkDir(); }, 2000); }
+    if (d.existingApp && !d.running) notes.push(['info', 'Urgos Studio is installed here. Setup will upgrade it in place.']);
     if (d.nonEmpty) notes.push(['warn', 'This folder already contains other files. Consider an empty folder.']);
     $('#loc-notes').innerHTML = notes.map(([k, t]) => `<div class="note ${k}">${esc(t)}</div>`).join('');
     S.dir = d.dir;
@@ -181,7 +181,7 @@
     const toolsById = Object.fromEntries((r.tools.tools || []).map((t) => [t.id, t]));
     return [
       { group: 'Core', note: 'always installed', items: [
-        { id: 'app', title: 'PanUrgos Studio', sub: 'Editor, agent, model manager and terminal', locked: true, tag: ['req', 'Required'], size: fmt(sz.app) },
+        { id: 'app', title: 'Urgos Studio', sub: 'Editor, agent, model manager and terminal', locked: true, tag: ['req', 'Required'], size: fmt(sz.app) },
         { id: 'llama', title: `llama.cpp runtime (${L.tag})`, sub: 'Local inference engine — Vulkan GPU acceleration with automatic CPU fallback', locked: true, tag: ['req', 'Required'], size: fmt(sz.llama) },
         r.vc ? { id: 'vc', title: 'Microsoft Visual C++ runtime', sub: `Already installed (${r.vc})`, present: true, tag: ['inst', 'Installed'] }
           : { id: 'vc', title: 'Microsoft Visual C++ runtime', sub: 'Needed by llama.cpp — Windows will ask for permission', locked: true, tag: ['admin', 'Requires admin'], size: '25 MB' }
@@ -191,10 +191,10 @@
           : { id: 'cuda', title: 'NVIDIA CUDA acceleration', sub: a.nvidia ? 'Your NVIDIA driver is too old for CUDA 12.4+. Update it, then add CUDA later from the Models panel.' : 'Not available — no NVIDIA GPU detected. The bundled Vulkan runtime is used instead.', present: true, disabled: true, tag: ['opt', 'Unavailable'] }
       ] },
       { group: 'Windows integration', items: [
-        { id: 'startMenu', title: 'Start menu shortcut', sub: 'Find PanUrgos Studio in Start', key: 'startMenu', tag: ['opt', 'Optional'] },
+        { id: 'startMenu', title: 'Start menu shortcut', sub: 'Find Urgos Studio in Start', key: 'startMenu', tag: ['opt', 'Optional'] },
         { id: 'desktop', title: 'Desktop shortcut', sub: 'Icon on your desktop', key: 'desktop', tag: ['opt', 'Optional'] },
         { id: 'path', title: 'Add “panurgos” to PATH', sub: 'Open folders from any terminal: panurgos .', key: 'path', tag: ['rec', 'Recommended'] },
-        { id: 'contextMenu', title: '“Open with PanUrgos Studio” in File Explorer', sub: 'Right-click files, folders and folder backgrounds', key: 'contextMenu', tag: ['rec', 'Recommended'] },
+        { id: 'contextMenu', title: '“Open with Urgos Studio” in File Explorer', sub: 'Right-click files, folders and folder backgrounds', key: 'contextMenu', tag: ['rec', 'Recommended'] },
         { id: 'fileTypes', title: 'Register as an editor for code files', sub: '57 file types. You choose the default in Windows Settings.', key: 'fileTypes', tag: ['opt', 'Optional'] }
       ] },
       { group: 'Developer runtimes', note: r.tools.winget ? 'installed from each publisher via winget' : 'winget is not available on this PC', items: ['git', 'node', 'python', 'dotnet', 'java', 'rust'].map((id) => {
@@ -245,13 +245,13 @@
   function renderSummary() {
     const p = S.plan = plan();
     const names = Object.fromEntries((S.scan.tools.tools || []).map((t) => [t.id, t.name]));
-    const integ = [p.startMenu && 'Start menu shortcut', p.desktop && 'Desktop shortcut', p.path && 'panurgos command on PATH', p.contextMenu && '“Open with PanUrgos Studio”', p.fileTypes && 'Code file types'].filter(Boolean);
+    const integ = [p.startMenu && 'Start menu shortcut', p.desktop && 'Desktop shortcut', p.path && 'panurgos command on PATH', p.contextMenu && '“Open with Urgos Studio”', p.fileTypes && 'Code file types'].filter(Boolean);
     const admin = [p.vcredist && 'Microsoft Visual C++ runtime', ...p.tools.filter((id) => MACHINE_WIDE.has(id)).map((id) => names[id])].filter(Boolean);
     const dl = downloadMB(p);
     const rows = [
       ['Destination', `<code>${esc(p.dir)}</code>`],
       ['Install for', 'Current user only — no administrator rights needed for PanUrgos itself'],
-      ['Core', `PanUrgos Studio ${esc(S.info.version)} · llama.cpp ${esc(S.info.llama.tag)}${p.vcredist ? ' · Visual C++ runtime' : ''}`],
+      ['Core', `Urgos Studio ${esc(S.info.version)} · llama.cpp ${esc(S.info.llama.tag)}${p.vcredist ? ' · Visual C++ runtime' : ''}`],
       ...(p.legacy ? [['Replaces', `${esc(p.legacy.name)} ${esc(p.legacy.version || '')} — removed first; settings, keys and models carry over`]] : []),
       ['Acceleration', p.cuda ? 'NVIDIA CUDA (downloads on first launch) + bundled Vulkan' : esc(S.scan.a.accel)],
       ['Integration', integ.length ? integ.map(esc).join(' · ') : 'None'],
@@ -370,7 +370,7 @@
     hudSteps(S.plan); setPct(0); startSlides();
     const r = await setup.install(S.plan);
     S.result = r;
-    if (r.ok) { setPct(1); $('#hud-step').textContent = 'PanUrgos Studio successfully installed.'; await sleep(1600); }
+    if (r.ok) { setPct(1); $('#hud-step').textContent = 'Urgos Studio successfully installed.'; await sleep(1600); }
     clearInterval(slideTimer); clearInterval(typer);
     go(PAGES.indexOf('finish'));
   }
@@ -380,7 +380,7 @@
     const r = S.result || { ok: false, results: [] };
     $('#finish-mark').classList.toggle('fail', !r.ok);
     $('#finish-mark path').setAttribute('d', r.ok ? 'M15 27l7 7 15-16' : 'M18 18l16 16M34 18L18 34');
-    $('#finish-title').textContent = r.ok ? 'PanUrgos Studio is ready.' : 'Setup didn’t finish.';
+    $('#finish-title').textContent = r.ok ? 'Urgos Studio is ready.' : 'Setup didn’t finish.';
     $('#finish-lead').textContent = r.ok ? 'Your editor, your models, your machine.' : (r.error || 'Something went wrong.');
     const names = Object.fromEntries((S.scan.tools.tools || []).map((t) => [t.id, t.name]));
     const label = (x) => (x.id.startsWith('tool:') ? names[x.id.slice(5)] || x.id.slice(5) : x.label);

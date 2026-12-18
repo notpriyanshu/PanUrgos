@@ -1,8 +1,8 @@
 {
   "name": "panurgos-studio",
-  "productName": "PanUrgos Studio",
+  "productName": "Urgos Studio",
   "version": "1.0.0",
-  "description": "PanUrgos Studio — a private, local-first AI code editor. Bring your own keys, run local LLMs (Unsloth, Ollama, LM Studio, llama.cpp) and coding agents. Zero telemetry.",
+  "description": "Urgos Studio — a private, local-first AI code editor. Bring your own keys, run local LLMs (Unsloth, Ollama, LM Studio, llama.cpp) and coding agents. Zero telemetry.",
   "author": "PanUrgos",
   "main": "src/main/boot.js",
   "license": "MIT",
@@ -22,7 +22,7 @@
   },
   "build": {
     "appId": "com.panurgos.studio",
-    "productName": "PanUrgos Studio",
+    "productName": "Urgos Studio",
     "copyright": "PanUrgos",
     "directories": {
       "output": "dist",
@@ -71,7 +71,7 @@
         "NSDocumentsFolderUsageDescription": "PanUrgos opens the project folders you choose.",
         "LSApplicationCategoryType": "public.app-category.developer-tools"
       },
-      "artifactName": "PanUrgos-Studio-${version}-mac-${arch}.${ext}",
+      "artifactName": "Urgos-Studio-${version}-mac-${arch}.${ext}",
       "fileAssociations": [
         {
           "ext": [
@@ -112,7 +112,7 @@
       ]
     },
     "dmg": {
-      "title": "PanUrgos Studio",
+      "title": "Urgos Studio",
       "background": "build/dmg-background.png",
       "iconSize": 96,
       "window": {
@@ -144,12 +144,12 @@
       "synopsis": "Private, local-first AI code editor",
       "desktop": {
         "entry": {
-          "StartupWMClass": "PanUrgos Studio",
+          "StartupWMClass": "Urgos Studio",
           "MimeType": "text/plain;text/x-python;application/javascript;application/json;text/x-c;text/x-c++;text/x-java;text/x-go;text/x-rust;"
         }
       },
       "maintainer": "PanUrgos <downloads@panurgos.com>",
-      "artifactName": "PanUrgos-Studio-${version}-linux-${arch}.${ext}"
+      "artifactName": "Urgos-Studio-${version}-linux-${arch}.${ext}"
     },
     "deb": {
       "depends": [

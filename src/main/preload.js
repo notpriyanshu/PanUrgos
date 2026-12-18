@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('panurgos', {
     answer: invoke('flows:answer'), profiles: invoke('flows:profiles'), saveProfile: invoke('flows:saveProfile'),
     deleteProfile: invoke('flows:deleteProfile'), claude: invoke('flows:claude'), onEvent: on('flows:event')
   },
+  updates: { check: invoke('app:checkUpdate'), latest: invoke('app:latestUpdate'), onAvailable: on('app:update') },
   runtime: {
     status: invoke('runtime:status'), check: invoke('runtime:check'), install: invoke('runtime:install'),
     rollback: invoke('runtime:rollback'), start: invoke('runtime:start'), stop: invoke('runtime:stop'),

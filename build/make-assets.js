@@ -43,7 +43,7 @@ async function banner(w, h, opts) {
   x.fillStyle = '#eef0f8';
   x.font = '600 ' + opts.fs + 'px "Segoe UI Variable Display", "Segoe UI", sans-serif';
   x.textBaseline = 'middle';
-  x.fillText('PanUrgos Studio', opts.lx + s + opts.gap, h / 2 - (opts.sub ? opts.fs * 0.35 : 0));
+  x.fillText('Urgos Studio', opts.lx + s + opts.gap, h / 2 - (opts.sub ? opts.fs * 0.35 : 0));
   if (opts.sub) {
     x.fillStyle = '#8e95ad';
     x.font = '400 ' + Math.round(opts.fs * 0.55) + 'px "Segoe UI", sans-serif';
@@ -113,7 +113,7 @@ app.whenReady().then(async () => {
     const g = x.createRadialGradient(82, 120, 0, 82, 120, 160); g.addColorStop(0, 'rgba(139,92,246,0.5)'); g.addColorStop(1, 'rgba(139,92,246,0)');
     x.fillStyle = g; x.fillRect(0, 0, 164, 314);
     x.drawImage(img, 42, 70, 80, 80);
-    x.fillStyle = '#eef0f8'; x.font = '600 17px "Segoe UI", sans-serif'; x.textAlign = 'center'; x.fillText('PanUrgos Studio', 82, 186);
+    x.fillStyle = '#eef0f8'; x.font = '600 17px "Segoe UI", sans-serif'; x.textAlign = 'center'; x.fillText('Urgos Studio', 82, 186);
     x.fillStyle = '#8e95ad'; x.font = '11px "Segoe UI", sans-serif'; x.fillText('Private AI code editor', 82, 206);
     return { w: 164, h: 314, rgba: Array.from(x.getImageData(0, 0, 164, 314).data) }; })()`);
   fs.writeFileSync(path.join(OUT, 'installer-sidebar.bmp'), bmp24(side.w, side.h, side.rgba));
@@ -128,7 +128,7 @@ app.whenReady().then(async () => {
       let g = x.createRadialGradient(140, 190, 0, 140, 190, 260); g.addColorStop(0, 'rgba(139,92,246,0.35)'); g.addColorStop(1, 'rgba(139,92,246,0)'); x.fillStyle = g; x.fillRect(0, 0, 540, 380);
       g = x.createRadialGradient(470, 40, 0, 470, 40, 260); g.addColorStop(0, 'rgba(34,211,238,0.14)'); g.addColorStop(1, 'rgba(34,211,238,0)'); x.fillStyle = g; x.fillRect(0, 0, 540, 380);
       x.fillStyle = '#eef0f8'; x.font = '600 20px -apple-system, "Segoe UI", sans-serif'; x.textAlign = 'center'; x.fillText('Keep your code private.', 270, 62);
-      x.fillStyle = '#8e95ad'; x.font = '13px -apple-system, "Segoe UI", sans-serif'; x.fillText('Drag PanUrgos Studio into Applications', 270, 86);
+      x.fillStyle = '#8e95ad'; x.font = '13px -apple-system, "Segoe UI", sans-serif'; x.fillText('Drag Urgos Studio into Applications', 270, 86);
       const ag = x.createLinearGradient(205, 0, 335, 0); ag.addColorStop(0, '#8b5cf6'); ag.addColorStop(1, '#22d3ee');
       x.strokeStyle = ag; x.lineWidth = 3; x.lineCap = 'round'; x.setLineDash([2, 9]);
       x.beginPath(); x.moveTo(212, 190); x.lineTo(320, 190); x.stroke(); x.setLineDash([]);

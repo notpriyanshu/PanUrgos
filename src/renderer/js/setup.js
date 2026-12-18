@@ -11,11 +11,11 @@
   const backendName = (b) => ({ vulkan: 'Vulkan', cpu: 'CPU', 'cuda-13.5': 'CUDA 13.5', 'cuda-12.4': 'CUDA 12.4', metal: 'Metal' }[b] || b);
 
   async function intro() {
-    write(D('Setting up PanUrgos Studio…\n'));
+    write(D('Setting up Urgos Studio…\n'));
     info = await panurgos.setup.info();
     document.body.classList.add('platform-' + info.platform);
     await sleep(250);
-    write(`${G('✔')} ${B('PanUrgos Studio ' + info.version)} installed\n`);
+    write(`${G('✔')} ${B('Urgos Studio ' + info.version)} installed\n`);
     write(`  ${D('Location:')} ${info.installDir}\n`);
     if (info.platform === 'win32') write(`  ${D('Command: ')} ${C('panurgos')} ${D('(open a folder from any terminal: panurgos .)')}\n`);
     await sleep(200);
@@ -62,7 +62,7 @@
 
   function updateGo() {
     const n = [...selected].length;
-    $('#go').textContent = n ? `Install ${n} & launch` : 'Launch PanUrgos Studio';
+    $('#go').textContent = n ? `Install ${n} & launch` : 'Launch Urgos Studio';
   }
   const setState = (id, cls, text) => { const s = document.querySelector(`.row[data-id="${id}"] .state`); if (s) { s.className = `state ${cls}`; s.textContent = text; } };
 
@@ -81,7 +81,7 @@
       } catch (e) { setState(id, 'bad', 'failed'); write(`\x1b[31m${String(e.message || e)}\x1b[0m\n`); }
     }
     if (selected.has('cuda')) { setState('cuda', 'run', 'queued'); write(`\n${C('→')} CUDA build will download in the background ${D('— progress shows in the Models panel')}\n`); }
-    write(`\n${G('✔')} ${B('All set.')} Opening PanUrgos Studio…\n`);
+    write(`\n${G('✔')} ${B('All set.')} Opening Urgos Studio…\n`);
     await sleep(900);
     panurgos.setup.finish({ installCuda: selected.has('cuda') });
   }

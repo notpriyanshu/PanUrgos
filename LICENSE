@@ -26,7 +26,7 @@ SOFTWARE.
 
 THIRD-PARTY COMPONENTS
 
-PanUrgos Studio includes or installs the following components, each under its
+Urgos Studio includes or installs the following components, each under its
 own license:
 
 • llama.cpp (ggml-org) — MIT License. Bundled as the local model runtime.
@@ -44,5 +44,5 @@ to the license stated on each model's page.
 
 PRIVACY
 
-PanUrgos Studio contains no telemetry. Setup does not send any information about
+Urgos Studio contains no telemetry. Setup does not send any information about
 you or your PC. Optional components contact only their official publishers.

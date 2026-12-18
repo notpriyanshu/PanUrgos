@@ -1,4 +1,4 @@
-# PanUrgos Studio
+# Urgos Studio
 
 A private, local-first AI code editor. Monaco editor, file explorer, terminal, and a coding agent that runs on **your** models: Unsloth Studio, Ollama, LM Studio, llama.cpp, vLLM, or any OpenAI-compatible server. You can also bring your own cloud keys (OpenAI, Anthropic, OpenRouter) if you choose.
 
@@ -11,10 +11,10 @@ npm start
 
 ## Install (Windows)
 
-Run `PanUrgos-Studio-Setup-<version>.exe`. Like Claude Code, it's a one-click, per-user install with no admin prompt, into `%LOCALAPPDATA%\Programs\PanUrgos Studio`.
+Run `Urgos-Studio-Setup-<version>.exe`. Like Claude Code, it's a one-click, per-user install with no admin prompt, into `%LOCALAPPDATA%\Programs\Urgos Studio`.
 
 - **Bundled:** the editor, llama.cpp (Vulkan build, which runs on NVIDIA, AMD and Intel GPUs and falls back to CPU), and the Microsoft Visual C++ runtime (installed only if it's missing). No model files are included.
-- **Registered with Windows:** Start menu and desktop shortcuts, an Add/Remove Programs entry, an `panurgos` command on PATH (`panurgos .`, `panurgos file.py`), and "Open with PanUrgos Studio" for files, folders and folder backgrounds. It's also registered for 50+ code file types, so you can pick it under **Settings › Apps › Default apps**.
+- **Registered with Windows:** Start menu and desktop shortcuts, an Add/Remove Programs entry, an `panurgos` command on PATH (`panurgos .`, `panurgos file.py`), and "Open with Urgos Studio" for files, folders and folder backgrounds. It's also registered for 50+ code file types, so you can pick it under **Settings › Apps › Default apps**.
 - **Setup screen:** after installing, PanUrgos opens a setup window with optional extras: the NVIDIA CUDA build of llama.cpp, plus Git, Node.js LTS, Python 3.13, the .NET 8 SDK, Java 21 (Temurin), Rust, and the VC++ runtime, all installed through `winget` from their publishers. You can reopen it any time from **Help › Setup & Optional Components**.
 - **Uninstall:** from Add/Remove Programs. It asks whether to also delete your settings, keys and models in `%APPDATA%\PanUrgos Studio`.
 

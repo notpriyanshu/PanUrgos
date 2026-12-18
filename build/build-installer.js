@@ -1,4 +1,4 @@
-// Builds dist/PanUrgos-Studio-Setup-<version>.exe
+// Builds dist/Urgos-Studio-Setup-<version>.exe
 //
 //   1. Fetch the llama.cpp Vulkan build from github.com/ggml-org/llama.cpp (SHA-256 checked) → build/llama.cpp
 //   2. Fetch Microsoft's VC++ 2015–2022 x64 redistributable (Authenticode-checked)   → build/redist
@@ -149,7 +149,7 @@ function electronBuilder(args) {
     log('makensis');
     const r = spawnSync(makensis, ['-V2', `-DVERSION=${pkg.version}`, `-DLLAMA_TAG=${tag}`, path.join(BUILD, 'installer.nsi')], { cwd: BUILD, stdio: 'inherit' });
     if (r.status !== 0) throw new Error('makensis failed');
-    list(path.join(ROOT, 'dist'), /^PanUrgos-Studio-Setup-.*\.exe$/).forEach((f) => log(`\x1b[32m✔\x1b[0m ${f}`));
+    list(path.join(ROOT, 'dist'), /^Urgos-Studio-Setup-.*\.exe$/).forEach((f) => log(`\x1b[32m✔\x1b[0m ${f}`));
   } else if (platform === 'darwin') {
     // macOS: drag-to-Applications DMG (+ zip for auto-update/side-loading). Signing and notarization run
     // automatically when CSC_LINK / APPLE_ID credentials are present in the environment.

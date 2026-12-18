@@ -47,7 +47,7 @@ check('link is single use', r2.status === 410);
 const f1 = await fetch(`${API}/file/${r1.ticket}`);
 const bytes = new Uint8Array(await f1.arrayBuffer());
 check('file streams', f1.status === 200 && bytes.length === 200, `${f1.status} ${bytes.length}B`);
-check('file has download filename', /PanUrgos-Studio-Setup-1\.0\.0\.exe/.test(f1.headers.get('content-disposition') || ''));
+check('file has download filename', /Urgos-Studio-Setup-1\.0\.0\.exe/.test(f1.headers.get('content-disposition') || ''));
 check('bogus ticket refused', (await fetch(`${API}/file/${'x'.repeat(43)}`)).status === 410);
 
 // macOS: verified, offered as a choice of builds (variants are covered in test/variants.mjs)

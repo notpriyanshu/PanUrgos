@@ -397,11 +397,11 @@ async function oauthCallback(env, provider, url) {
 
 async function sendEmail(env, to, platform, link, available) {
   const name = PLATFORMS[platform];
-  const subject = available ? 'Your PanUrgos Studio download' : `PanUrgos for ${name}: you're verified`;
+  const subject = available ? 'Your Urgos Studio download' : `PanUrgos for ${name}: you're verified`;
   const lead = available
-    ? `Here is your download link for PanUrgos Studio for ${name}. It works once and expires in 30 minutes.`
-    : `Confirm your email and we'll record your interest. PanUrgos Studio for ${name} isn't out yet; if you asked to be told, we'll email you once when it is.`;
-  const button = available ? 'Download PanUrgos Studio' : 'Confirm my email';
+    ? `Here is your download link for Urgos Studio for ${name}. It works once and expires in 30 minutes.`
+    : `Confirm your email and we'll record your interest. Urgos Studio for ${name} isn't out yet; if you asked to be told, we'll email you once when it is.`;
+  const button = available ? 'Download Urgos Studio' : 'Confirm my email';
   const text = `${lead}\n\n${link}\n\nIf you didn't ask for this, ignore this email and nothing will happen.\n\nPanUrgos · panurgos.com`;
   const html = `<!doctype html><html><body style="margin:0;background:#050506;padding:40px 16px;font-family:Segoe UI,-apple-system,Helvetica,Arial,sans-serif;color:#ece6da">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">

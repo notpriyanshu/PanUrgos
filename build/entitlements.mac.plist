@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Hardened-runtime entitlements for PanUrgos Studio (Electron + the bundled llama.cpp server). -->
+<!-- Hardened-runtime entitlements for Urgos Studio (Electron + the bundled llama.cpp server). -->
 <plist version="1.0">
 <dict>
   <!-- V8 / Chromium JIT -->

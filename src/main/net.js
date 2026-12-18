@@ -1,4 +1,4 @@
-// PanUrgos Studio — guarded outbound networking for the model hub and runtime updater.
+// Urgos Studio — guarded outbound networking for the model hub and runtime updater.
 //
 // Every request:
 //   * must target an allow-listed host (redirects are followed MANUALLY and re-checked hop by hop),
@@ -16,6 +16,11 @@ const SCOPES = {
     setting: 'allowHub',
     label: 'Hugging Face',
     hosts: ['huggingface.co', 'hf.co'] // includes cdn-lfs*.hf.co, cas-bridge.xethub.hf.co
+  },
+  app: {
+    setting: 'allowUpdates',
+    label: 'update checks',
+    hosts: ['panurgos.com'] // https://panurgos.com/version.json only
   },
   updates: {
     setting: 'allowUpdates',

@@ -1,4 +1,4 @@
-﻿; PanUrgos Studio — Windows installer
+﻿; Urgos Studio — Windows installer
 ; Bootstrapper: unpacks to a temp folder and launches the PanUrgos Setup wizard (Electron UI, src/main/installer).
 ; Built by build/build-installer.js:  makensis -DVERSION=x.y.z -DLLAMA_TAG=bNNNN installer.nsi
 
@@ -15,8 +15,8 @@ ManifestDPIAware true
 !ifndef LLAMA_TAG
   !define LLAMA_TAG "bundled"
 !endif
-!define APPNAME   "PanUrgos Studio"
-!define EXE       "PanUrgos Studio.exe"
+!define APPNAME   "Urgos Studio"
+!define EXE       "Urgos Studio.exe"
 !define PUBLISHER "PanUrgos"
 !define PROGID    "PanUrgosStudio.Code"
 !define UNINST    "Software\Microsoft\Windows\CurrentVersion\Uninstall\PanUrgosStudio"
@@ -24,9 +24,9 @@ ManifestDPIAware true
 !define SRC       "..\dist\win-unpacked"
 
 Name "${APPNAME}"
-Caption "PanUrgos Studio Setup"
-OutFile "..\dist\PanUrgos-Studio-Setup-${VERSION}.exe"
-InstallDir "$LOCALAPPDATA\Programs\PanUrgos Studio"
+Caption "Urgos Studio Setup"
+OutFile "..\dist\Urgos-Studio-Setup-${VERSION}.exe"
+InstallDir "$LOCALAPPDATA\Programs\Urgos Studio"
 InstallDirRegKey HKCU "${UNINST}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -39,7 +39,7 @@ AutoCloseWindow true
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "CompanyName" "${PUBLISHER}"
-VIAddVersionKey "FileDescription" "PanUrgos Studio Setup"
+VIAddVersionKey "FileDescription" "Urgos Studio Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
@@ -60,12 +60,12 @@ VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
 !define MUI_CUSTOMFUNCTION_GUIINIT ThemeWindow
 !define MUI_CUSTOMFUNCTION_UNGUIINIT un.ThemeWindow
 
-!define MUI_PAGE_HEADER_TEXT "Preparing PanUrgos Studio Setup"
+!define MUI_PAGE_HEADER_TEXT "Preparing Urgos Studio Setup"
 !define MUI_PAGE_HEADER_SUBTEXT "Nothing is installed until you choose to."
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW ThemeInstPage
 !insertmacro MUI_PAGE_INSTFILES
 
-!define MUI_PAGE_HEADER_TEXT "Uninstall PanUrgos Studio"
+!define MUI_PAGE_HEADER_TEXT "Uninstall Urgos Studio"
 !define MUI_PAGE_HEADER_SUBTEXT "Your projects are never touched."
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ThemeInstPage
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -216,8 +216,8 @@ Function un.CloseRunning
     Pop $0
     Pop $1
     ${If} $0 == 0
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "PanUrgos Studio is running.$\r$\n$\r$\nClose it, then click Retry." /SD IDCANCEL IDRETRY retry
-      Abort "PanUrgos Studio is still running."
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Urgos Studio is running.$\r$\n$\r$\nClose it, then click Retry." /SD IDCANCEL IDRETRY retry
+      Abort "Urgos Studio is still running."
     ${EndIf}
 FunctionEnd
 
@@ -233,8 +233,8 @@ Section "Bootstrap" SecMain
   SetOutPath "$PLUGINSDIR\payload\redist"
   File "redist\vc_redist.x64.exe"
   ; The uninstaller travels with the payload; the wizard copies it into the install folder.
-  WriteUninstaller "$PLUGINSDIR\payload\Uninstall PanUrgos Studio.exe"
-  !insertmacro STATUS "Starting PanUrgos Studio Setup…"
+  WriteUninstaller "$PLUGINSDIR\payload\Uninstall Urgos Studio.exe"
+  !insertmacro STATUS "Starting Urgos Studio Setup…"
   HideWindow
   ExecWait '"$PLUGINSDIR\payload\${EXE}" --installer' $0
   ; Let Chromium's helper processes exit so the temp folder can be removed.
@@ -245,7 +245,7 @@ SectionEnd
 ; ---------------------------------------------------------------- uninstall
 Section "Uninstall"
   SetDetailsPrint textonly
-  DetailPrint "Removing PanUrgos Studio…"
+  DetailPrint "Removing Urgos Studio…"
   SetDetailsPrint none
   Call un.CloseRunning
 
@@ -255,6 +255,8 @@ Section "Uninstall"
 
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
   Delete "$DESKTOP\${APPNAME}.lnk"
+  Delete "$SMPROGRAMS\PanUrgos Studio.lnk"
+  Delete "$DESKTOP\PanUrgos Studio.lnk"
 
   !insertmacro FOR_EACH_EXT UNASSOC
   DeleteRegKey HKCU "Software\Classes\${PROGID}"
@@ -264,6 +266,9 @@ Section "Uninstall"
   DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\PanUrgosStudio"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegValue HKCU "Software\RegisteredApplications" "${APPNAME}"
+  DeleteRegValue HKCU "Software\RegisteredApplications" "PanUrgos Studio"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\PanUrgos Studio.exe"
+  DeleteRegKey HKCU "Software\Classes\Applications\PanUrgos Studio.exe"
   DeleteRegKey HKCU "Software\PanUrgos Studio"
   DeleteRegKey HKCU "${UNINST}"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'

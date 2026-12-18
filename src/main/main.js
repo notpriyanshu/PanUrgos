@@ -1,4 +1,4 @@
-// PanUrgos Studio — main process.
+// Urgos Studio — main process.
 const { app, BrowserWindow, ipcMain, dialog, session, shell, Menu } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -6,6 +6,8 @@ const { spawn } = require('child_process');
 const { Store, PROVIDER_PRESETS } = require('./store');
 const { Gateway } = require('./llm');
 const { createNet } = require('./net');
+const { createUpdater } = require('./appupdate');
+let updater = null;
 const { LlamaRuntime } = require('./runtime');
 const { ModelHub } = require('./hub');
 const { Toolchains, freshEnv, detectProject } = require('./toolchains');
@@ -21,9 +23,11 @@ app.commandLine.appendSwitch('disable-component-update');
 app.commandLine.appendSwitch('disable-domain-reliability');
 app.commandLine.appendSwitch('no-pings');
 app.commandLine.appendSwitch('disable-breakpad');
-app.setName('PanUrgos Studio');
+app.setName('Urgos Studio');
+// The editor is now called Urgos Studio, but its data folder keeps the PanUrgos Studio name so settings,
+// keys and models carry over (and the uninstaller and installer still find them).
 if (process.env.PANURGOS_SMOKE) app.setPath('userData', path.join(process.env.PANURGOS_SMOKE, 'userdata'));
-else migrateLegacyData();
+else { migrateLegacyData(); app.setPath('userData', path.join(app.getPath('appData'), 'PanUrgos Studio')); }
 
 /**
  * The product was called "Umbra Studio" before it became PanUrgos. Move that profile (settings, encrypted
@@ -65,7 +69,7 @@ let hub;
 let toolchains;
 let flows;
 let setupWin = null;
-let pendingOpen = null; // file or folder passed on the command line / from "Open with PanUrgos Studio"
+let pendingOpen = null; // file or folder passed on the command line / from "Open with Urgos Studio"
 let workspace = null;
 
 // One running PanUrgos: a second launch (Explorer "Open with", `panurgos .`) hands its path to the first.
@@ -238,6 +242,8 @@ function registerIpc() {
     store.setSettings({ lastWorkspace: workspace });
     return { root: workspace, name: path.basename(workspace), tree: readTree(workspace) };
   });
+  h('app:checkUpdate', () => (updater ? updater.check() : { state: 'error', message: 'Not ready yet.' }));
+  h('app:latestUpdate', () => updater?.latest() || null);
   h('app:pendingOpen', () => { const p = pendingOpen; pendingOpen = null; return p; });
   h('fs:restore', () => {
     const last = store.getSettings().lastWorkspace;
@@ -378,7 +384,7 @@ function registerIpc() {
   h('tools:detect', () => toolchains.detect());
   h('tools:install', (id) => toolchains.install(id));
   h('tools:project', () => detectProject(workspace));
-  h('tools:openDefaultApps', () => shell.openExternal('ms-settings:defaultapps?registeredAppUser=PanUrgos%20Studio'));
+  h('tools:openDefaultApps', () => shell.openExternal('ms-settings:defaultapps?registeredAppUser=Urgos%20Studio'));
 
   // ---- first-run setup window
   h('setup:finish', (opts = {}) => {
@@ -415,7 +421,11 @@ app.whenReady().then(() => {
   runtime.on('log', (l) => win?.webContents.send('runtime:event', { type: 'log', data: l }));
   runtime.on('crash', (msg) => win?.webContents.send('runtime:event', { type: 'crash', data: msg }));
   hub.on('progress', (j) => win?.webContents.send('hub:progress', j));
+  updater = createUpdater({ net: netApi, getSettings: () => store.getSettings(), currentVersion: () => app.getVersion() });
   runtime.detectHardware().then(() => launchUpdateCheck()).catch(() => {});
+  // New Urgos Studio version? Checked a few seconds after launch, then every 6 hours, only if update checks are allowed.
+  const appCheck = () => updater.check().then((r) => { if (r.state === 'available') win?.webContents.send('app:update', r); }).catch(() => {});
+  setTimeout(appCheck, 8000); setInterval(appCheck, 6 * 3600 * 1000).unref?.();
   // The installer may queue the CUDA build (the user ticked it in Setup, which is consent to download it).
   const firstRun = path.join(app.getPath('userData'), 'first-run.json');
   if (fs.existsSync(firstRun)) {

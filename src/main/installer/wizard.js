@@ -1,4 +1,4 @@
-// PanUrgos Studio Setup — the installation wizard (runs from Setup.exe's temp extraction folder).
+// Urgos Studio Setup — the installation wizard (runs from Setup.exe's temp extraction folder).
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const fs = (() => { try { return require('original-fs'); } catch { return require('fs'); } })(); // see ops.js
 const os = require('os');
@@ -8,7 +8,7 @@ const sys = require('./system');
 const ops = require('./ops');
 const { Toolchains } = require('../toolchains');
 
-app.setName('PanUrgos Studio Setup');
+app.setName('Urgos Studio Setup');
 // Keep the wizard's Chromium profile out of the real user profile.
 app.setPath('userData', path.join(os.tmpdir(), 'panurgos-setup-profile'));
 app.commandLine.appendSwitch('disable-background-networking');
@@ -17,7 +17,7 @@ const VERSION = require('../../../package.json').version;
 // Packaged: Setup.exe extracted the app next to us. Dev: use the electron-builder output.
 const PAYLOAD = process.env.PANURGOS_PAYLOAD || (app.isPackaged ? path.dirname(process.execPath) : path.resolve(__dirname, '../../../dist/win-unpacked'));
 const REDIST = app.isPackaged ? path.join(PAYLOAD, 'redist', 'vc_redist.x64.exe') : path.resolve(__dirname, '../../../build/redist/vc_redist.x64.exe');
-const DEFAULT_DIR = path.join(process.env.LOCALAPPDATA || os.homedir(), 'Programs', 'PanUrgos Studio');
+const DEFAULT_DIR = path.join(process.env.LOCALAPPDATA || os.homedir(), 'Programs', 'Urgos Studio');
 const LLAMA = (() => { try { return JSON.parse(fs.readFileSync(path.join(PAYLOAD, 'resources', 'llama.cpp', 'bundled.json'), 'utf8'))[0]; } catch { return { tag: 'bundled', backend: 'vulkan' }; } })();
 
 let win;
@@ -35,7 +35,7 @@ function createWindow() {
   Menu.setApplicationMenu(null);
   win = new BrowserWindow({
     width: 1040, height: 680, resizable: false, maximizable: false, frame: false, show: false,
-    backgroundColor: '#05060a', title: 'PanUrgos Studio Setup',
+    backgroundColor: '#05060a', title: 'Urgos Studio Setup',
     icon: path.join(__dirname, '../../../build/icon.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false }
   });
@@ -47,7 +47,7 @@ function createWindow() {
     if (!installing) return;
     e.preventDefault();
     dialog.showMessageBox(win, { type: 'warning', buttons: ['Keep installing', 'Cancel setup'], defaultId: 0, cancelId: 0,
-      title: 'PanUrgos Studio Setup', message: 'Setup is still installing.', detail: 'Cancelling now may leave PanUrgos Studio partly installed. You can run Setup again later to repair it.' })
+      title: 'Urgos Studio Setup', message: 'Setup is still installing.', detail: 'Cancelling now may leave Urgos Studio partly installed. You can run Setup again later to repair it.' })
       .then((r) => { if (r.response === 1) { installing = false; app.exit(1); } });
   });
 }
@@ -68,10 +68,10 @@ h('setup:dirInfo', async (dir) => {
   return { dir: abs, free: sys.diskFree(abs), error: bad, existingApp: fs.existsSync(path.join(abs, ops.EXE)), nonEmpty, running: exists ? await ops.runningFrom(abs) : false };
 });
 h('setup:browse', async (cur) => {
-  const r = await dialog.showOpenDialog(win, { title: 'Choose where to install PanUrgos Studio', defaultPath: cur, properties: ['openDirectory', 'createDirectory'] });
+  const r = await dialog.showOpenDialog(win, { title: 'Choose where to install Urgos Studio', defaultPath: cur, properties: ['openDirectory', 'createDirectory'] });
   if (r.canceled || !r.filePaths[0]) return null;
   const p = r.filePaths[0];
-  return /panurgos studio$/i.test(p) ? p : path.join(p, 'PanUrgos Studio');
+  return /(pan)?urgos studio$/i.test(p) ? p : path.join(p, 'Urgos Studio');
 });
 h('setup:install', (opts) => runInstall(opts));
 h('setup:finish', ({ launch }) => {
@@ -108,14 +108,14 @@ async function runInstall(o) {
     }
   };
   try {
-    if (await ops.runningFrom(dest)) throw new Error('PanUrgos Studio is running from this folder. Close it and try again.');
-    log(`\x1b[90mInstalling PanUrgos Studio ${VERSION} to ${dest}\x1b[0m\n`);
+    if (await ops.runningFrom(dest)) throw new Error('Urgos Studio is running from this folder. Close it and try again.');
+    log(`\x1b[90mInstalling Urgos Studio ${VERSION} to ${dest}\x1b[0m\n`);
     if (o.legacy) {
       await step('legacy', `Replacing ${o.legacy.name} ${o.legacy.version || ''}`.trim(), () => ops.uninstallLegacy(o.legacy));
       log(`[32m✔[0m Removed ${o.legacy.name} (settings, keys and models carry over to PanUrgos)
 `);
     }
-    await step('files', 'Installing PanUrgos Studio', () => ops.copyPayload(PAYLOAD, dest, (f, file) => send({ step: 'files', pct: f, detail: file ? `Copying ${file}` : '' })));
+    await step('files', 'Installing Urgos Studio', () => ops.copyPayload(PAYLOAD, dest, (f, file) => send({ step: 'files', pct: f, detail: file ? `Copying ${file}` : '' })));
     log(`\x1b[32m✔\x1b[0m Editor and llama.cpp ${LLAMA.tag} (${LLAMA.backend}) installed\n`);
     await step('cli', 'Adding the panurgos command', async () => { ops.writeCli(dest); if (o.path) await ops.addToPath(dest); });
     if (o.path) log(`\x1b[32m✔\x1b[0m panurgos command added to PATH\n`);
@@ -123,7 +123,7 @@ async function runInstall(o) {
       await ops.shortcuts(dest, { startMenu: o.startMenu, desktop: o.desktop });
       await ops.writeRegistry(dest, { fileTypes: o.fileTypes, contextMenu: o.contextMenu }, VERSION, ops.dirSizeKB(dest));
     });
-    log(`\x1b[32m✔\x1b[0m Shortcuts${o.fileTypes ? ', file types' : ''}${o.contextMenu ? ', “Open with PanUrgos Studio”' : ''} registered\n`);
+    log(`\x1b[32m✔\x1b[0m Shortcuts${o.fileTypes ? ', file types' : ''}${o.contextMenu ? ', “Open with Urgos Studio”' : ''} registered\n`);
     if (o.vcredist) {
       await step('vcredist', 'Microsoft Visual C++ runtime', async () => {
         log('→ Installing Microsoft Visual C++ Redistributable (Windows will ask for permission)\n');
@@ -141,7 +141,7 @@ async function runInstall(o) {
       }, { optional: true });
     }
     installedDir = dest;
-    log(`\n\x1b[32m✔ PanUrgos Studio ${VERSION} successfully installed!\x1b[0m\n`);
+    log(`\n\x1b[32m✔ Urgos Studio ${VERSION} successfully installed!\x1b[0m\n`);
     return { ok: true, results, dir: dest };
   } catch (e) {
     return { ok: false, error: e.message, results };
@@ -155,13 +155,13 @@ async function dryRun(o) {
   const send = (m) => win?.webContents.send('setup:progress', m);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ms = Number(process.env.PANURGOS_SETUP_DRYRUN) || 20000;
-  send({ step: 'files', state: 'run', detail: 'Installing PanUrgos Studio' });
+  send({ step: 'files', state: 'run', detail: 'Installing Urgos Studio' });
   for (let i = 1; i <= 50; i++) { await wait(ms * 0.6 / 50); send({ step: 'files', pct: i / 50, detail: `Copying resources\\app.asar` }); }
   send({ step: 'files', state: 'done' });
   const rest = ['cli', 'shell', ...(o.vcredist ? ['vcredist'] : []), ...(o.cuda ? ['cuda'] : []), ...(o.tools || []).map((t) => `tool:${t}`)];
   for (const s of rest) { send({ step: s, state: 'run', detail: s }); send({ log: `→ ${s}\n` }); await wait(ms * 0.4 / rest.length); send({ step: s, state: 'done' }); }
   installedDir = null;
-  return { ok: true, results: [{ id: 'files', label: 'PanUrgos Studio', ok: true }, ...rest.map((id) => ({ id, label: id, ok: true }))], dir: o.dir };
+  return { ok: true, results: [{ id: 'files', label: 'Urgos Studio', ok: true }, ...rest.map((id) => ({ id, label: id, ok: true }))], dir: o.dir };
 }
 
 // Development aid: PANURGOS_SMOKE=<dir> drives the wizard through scripted steps and screenshots each one.

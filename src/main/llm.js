@@ -1,4 +1,4 @@
-// PanUrgos Studio — model gateway + coding agent loop.
+// Urgos Studio — model gateway + coding agent loop.
 // All model traffic flows through the main process so that:
 //   * API keys never touch the renderer,
 //   * every outbound request is recorded in the Network Ledger,

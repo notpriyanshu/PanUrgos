@@ -1,4 +1,4 @@
-// PanUrgos Studio — Hugging Face model hub + local GGUF library.
+// Urgos Studio — Hugging Face model hub + local GGUF library.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

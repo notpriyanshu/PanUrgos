@@ -1,4 +1,4 @@
-// PanUrgos Studio — developer toolchains (Git, Node, Python, .NET, Java, Rust, VC++ runtime).
+// Urgos Studio — developer toolchains (Git, Node, Python, .NET, Java, Rust, VC++ runtime).
 //
 // Detection runs the tool with a PATH rebuilt from the registry, so something installed a minute ago
 // (by winget, the setup screen, or the user in another terminal) is seen without restarting PanUrgos.
