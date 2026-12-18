@@ -1,7 +1,7 @@
 {
   "name": "panurgos-studio",
   "productName": "Urgos Studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Urgos Studio — a private, local-first AI code editor. Bring your own keys, run local LLMs (Unsloth, Ollama, LM Studio, llama.cpp) and coding agents. Zero telemetry.",
   "author": "PanUrgos",
   "main": "src/main/boot.js",
